@@ -1,4 +1,5 @@
 #include "DocumentLoader.h"
+#include "Autocomplete.h"
 #include "IndexBuilder.h"
 #include "QueryProcessor.h"
 #include "RankingModule.h"
@@ -16,6 +17,7 @@ using namespace std;
 
 int main() {
     DocumentLoader loader;
+    Autocomplete autocomplete;
     TextProcessor textProcessor;
     QueryProcessor queryProcessor(textProcessor);
     IndexBuilder indexBuilder;
@@ -30,6 +32,10 @@ int main() {
     for (const Document& document : documents) {
         const vector<string> words = textProcessor.process(document.content);
         indexBuilder.addDocument(document.id, words);
+    }
+
+    for (const auto& entry : indexBuilder.getIndex()) {
+        autocomplete.insert(entry.first);
     }
 
     SearchModule searchModule(indexBuilder.getIndex());
@@ -62,11 +68,55 @@ int main() {
 
     cout << "Total loaded documents: " << documents.size() << '\n';
 
-    cout << "Enter a search query: ";
     string query;
-    if (!getline(cin, query)) {
-        cout << "No search query was provided.\n";
-        return 0;
+    while (true) {
+        cout << "Enter a search prefix (or a search query): ";
+        if (!getline(cin, query)) {
+            cout << "No search query was provided.\n";
+            return 0;
+        }
+
+        const vector<string> prefixWords = queryProcessor.process(query);
+        if (prefixWords.size() != 1) {
+            break;
+        }
+
+        vector<string> suggestions = autocomplete.suggest(prefixWords.front());
+        if (suggestions.empty()) {
+            break;
+        }
+        sort(suggestions.begin(), suggestions.end());
+
+        cout << "Suggestions:\n";
+        for (size_t i = 0; i < suggestions.size(); ++i) {
+            cout << i + 1 << ". " << suggestions[i] << '\n';
+        }
+        size_t selection = 0;
+        while (true) {
+            cout << "Enter a suggestion number (0 to enter a different query): ";
+            string selectionInput;
+            if (!getline(cin, selectionInput)) {
+                cout << "No search query was provided.\n";
+                return 0;
+            }
+
+            try {
+                size_t parsedCharacters = 0;
+                selection = stoul(selectionInput, &parsedCharacters);
+                if (parsedCharacters != selectionInput.size() || selection > suggestions.size()) {
+                    throw invalid_argument("invalid selection");
+                }
+                break;
+            } catch (const exception&) {
+                cout << "Invalid selection. Please try again.\n";
+            }
+        }
+
+        if (selection == 0) {
+            continue;
+        }
+        query = suggestions[selection - 1];
+        break;
     }
 
     const vector<string> queryWords = queryProcessor.process(query);

@@ -1,4 +1,3 @@
-
 #include "SnippetGenerator.h"
 
 #include <algorithm>
@@ -6,73 +5,82 @@
 
 using namespace std;
 
+namespace {
+string lowercase(const string& text) {
+    string result = text;
+    transform(result.begin(), result.end(), result.begin(), [](unsigned char character) {
+        return static_cast<char>(tolower(character));
+    });
+    return result;
+}
+
+bool isWordCharacter(char character) {
+    return isalnum(static_cast<unsigned char>(character)) != 0;
+}
+} // namespace
+
 string SnippetGenerator::generate(
     const string& documentContent,
     const vector<string>& queryTerms) const {
-
-    string lowercaseContent = documentContent;
-
-    transform(lowercaseContent.begin(), lowercaseContent.end(),
-              lowercaseContent.begin(),
-              [](unsigned char character) {
-                  return static_cast<char>(tolower(character));
-              });
+    const string lowercaseContent = lowercase(documentContent);
+    vector<string> lowercaseTerms;
+    for (const string& term : queryTerms) {
+        if (!term.empty()) {
+            lowercaseTerms.push_back(lowercase(term));
+        }
+    }
 
     size_t earliestPosition = string::npos;
-    string earliestTerm;
-
-    // Find the query term that appears earliest in the document.
-    for (const string& queryTerm : queryTerms) {
-
-        if (queryTerm.empty()) {
-            continue;
-        }
-
-        string lowercaseTerm = queryTerm;
-
-        transform(lowercaseTerm.begin(), lowercaseTerm.end(),
-                  lowercaseTerm.begin(),
-                  [](unsigned char character) {
-                      return static_cast<char>(tolower(character));
-                  });
-
-        const size_t matchPosition = lowercaseContent.find(lowercaseTerm);
-
-        if (matchPosition != string::npos &&
-            matchPosition < earliestPosition) {
-
-            earliestPosition = matchPosition;
-            earliestTerm = lowercaseTerm;
+    size_t earliestLength = 0;
+    for (const string& term : lowercaseTerms) {
+        size_t position = lowercaseContent.find(term);
+        while (position != string::npos) {
+            const size_t end = position + term.length();
+            const bool startsWord = position == 0 || !isWordCharacter(documentContent[position - 1]);
+            const bool endsWord = end == documentContent.length() || !isWordCharacter(documentContent[end]);
+            if (startsWord && endsWord) {
+                if (position < earliestPosition) {
+                    earliestPosition = position;
+                    earliestLength = term.length();
+                }
+                break;
+            }
+            position = lowercaseContent.find(term, position + 1);
         }
     }
 
-    // No query term was found.
     if (earliestPosition == string::npos) {
-        return string();
+        return {};
     }
 
-    // Extract 50 characters before and after the match.
-    const size_t snippetStart = earliestPosition > 50
-        ? earliestPosition - 50
-        : 0;
+    const size_t matchEnd = earliestPosition + earliestLength;
+    const size_t start = earliestPosition > 50 ? earliestPosition - 50 : 0;
+    const size_t end = matchEnd + min(size_t{50}, documentContent.length() - matchEnd);
 
-    const size_t matchEnd = earliestPosition + earliestTerm.length();
+    string snippet;
+    if (start > 0) snippet += "...";
+    size_t position = start;
+    while (position < end) {
+        size_t matchedLength = 0;
+        for (const string& term : lowercaseTerms) {
+            if (term.length() <= matchedLength || position + term.length() > end) continue;
+            if (lowercaseContent.compare(position, term.length(), term) != 0) continue;
 
-    const size_t charactersAfter =
-        min(size_t{50}, documentContent.length() - matchEnd);
+            const size_t termEnd = position + term.length();
+            const bool startsWord = position == 0 || !isWordCharacter(documentContent[position - 1]);
+            const bool endsWord = termEnd == documentContent.length() || !isWordCharacter(documentContent[termEnd]);
+            if (startsWord && endsWord) matchedLength = term.length();
+        }
 
-    const size_t snippetEnd = matchEnd + charactersAfter;
-
-    string snippet = documentContent.substr(
-        snippetStart, snippetEnd - snippetStart);
-
-    if (snippetStart > 0) {
-        snippet.insert(0, "...");
+        if (matchedLength > 0) {
+            snippet += "\033[1;31m";
+            snippet.append(documentContent, position, matchedLength);
+            snippet += "\033[0m";
+            position += matchedLength;
+        } else {
+            snippet += documentContent[position++];
+        }
     }
-
-    if (snippetEnd < documentContent.length()) {
-        snippet.append("...");
-    }
-
+    if (end < documentContent.length()) snippet += "...";
     return snippet;
 }

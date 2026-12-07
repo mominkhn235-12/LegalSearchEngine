@@ -9,7 +9,7 @@ using namespace std;
 
 vector<string> TextProcessor::process(const string& text) {
     static const unordered_set<string> stopWords = {
-        "the", "is", "to", "and", "of", "a", "an", "in", "for", "was"
+        "the", "is", "to", "and", "of", "a", "an", "in", "for", "was", "this", "that", "or", "if", "it", "be", "are", "on", "by", "with"
     };
 
     vector<string> words;
