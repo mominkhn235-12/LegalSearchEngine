@@ -1,31 +1,48 @@
-{
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "label": "Build Pakistan Legal Case Search Engine",
-            "type": "shell",
-            "command": "D:\\msys64\\ucrt64\\bin\\g++.exe",
-            "args": [
-                "-std=c++17",
-                "-Wall",
-                "-Wextra",
-                "${workspaceFolder}/src/main.cpp",
-                "${workspaceFolder}/src/DocumentLoader.cpp",
-                "${workspaceFolder}/src/IndexBuilder.cpp",
-                "${workspaceFolder}/src/TextProcessor.cpp",
-                "${workspaceFolder}/src/QueryProcessor.cpp",
-                "${workspaceFolder}/src/SearchModule.cpp",
-                "${workspaceFolder}/src/RankingModule.cpp",
-                "${workspaceFolder}/src/ResultFormatter.cpp",
-                "${workspaceFolder}/src/SnippetGenerator.cpp",
-                "-o",
-                "${workspaceFolder}/main.exe"
-            ],
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            },
-            "problemMatcher": ["$gcc"]
-        }
-    ]
+﻿{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build Pakistan Legal Case Search Engine",
+      "type": "shell",
+      "command": "D:\\msys64\\ucrt64\\bin\\g++.exe",
+      "args": [
+        "-std=c++17", "-Wall", "-Wextra",
+        "${workspaceFolder}/src/main.cpp",
+        "${workspaceFolder}/src/DocumentLoader.cpp",
+        "${workspaceFolder}/src/IndexBuilder.cpp",
+        "${workspaceFolder}/src/TextProcessor.cpp",
+        "${workspaceFolder}/src/QueryProcessor.cpp",
+        "${workspaceFolder}/src/SearchModule.cpp",
+        "${workspaceFolder}/src/RankingModule.cpp",
+        "${workspaceFolder}/src/ResultFormatter.cpp",
+        "${workspaceFolder}/src/SnippetGenerator.cpp",
+        "${workspaceFolder}/src/Autocomplete.cpp",
+        "-o", "${workspaceFolder}/main.exe"
+      ],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Build Pakistan Legal Search Web Server",
+      "type": "shell",
+      "command": "D:\\msys64\\ucrt64\\bin\\g++.exe",
+      "args": [
+        "-std=c++17", "-Wall", "-Wextra",
+        "-I${workspaceFolder}/src", "-I${workspaceFolder}/third_party",
+        "${workspaceFolder}/src/ServerMain.cpp",
+        "${workspaceFolder}/src/SearchEngine.cpp",
+        "${workspaceFolder}/src/DocumentLoader.cpp",
+        "${workspaceFolder}/src/IndexBuilder.cpp",
+        "${workspaceFolder}/src/TextProcessor.cpp",
+        "${workspaceFolder}/src/QueryProcessor.cpp",
+        "${workspaceFolder}/src/SearchModule.cpp",
+        "${workspaceFolder}/src/RankingModule.cpp",
+        "${workspaceFolder}/src/Autocomplete.cpp",
+        "${workspaceFolder}/src/SnippetGenerator.cpp",
+        "-lws2_32", "-o", "${workspaceFolder}/server.exe"
+      ],
+      "group": "build",
+      "problemMatcher": ["$gcc"]
+    }
+  ]
 }

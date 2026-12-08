@@ -1,0 +1,54 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Search Pakistan legal documents with a focused legal research dashboard.">
+  <title>Pakistan Legal Case Search Engine</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Pakistan Legal Case Search Engine home">
+      <span class="brand-mark" aria-hidden="true">PL</span>
+      <span class="brand-name">Pakistan Legal<br><strong>Research</strong></span>
+    </a>
+    <div class="topbar-meta"><span class="status-dot"></span> Legal document search <span class="meta-divider"></span> Pakistan</div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow"><span class="eyebrow-line"></span> LEGAL RESEARCH, MADE CLEAR</div>
+      <h1 id="page-title">Pakistan Legal Case<br><span>Search Engine</span></h1>
+      <p class="intro">Find the laws and legal provisions that matter.<br class="desktop-break"> Search Pakistan’s legal documents in one place.</p>
+
+      <form class="search-form" id="search-form" role="search" autocomplete="off">
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.4 4.4"></path></svg>
+        </span>
+        <label class="sr-only" for="query">Search legal documents</label>
+        <input id="query" name="query" type="search" placeholder="Search by legal document, provision, or keywords..." aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false">
+        <button class="search-button" type="submit"><span>Search documents</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"></path></svg></button>
+        <!-- Suggestions are fetched from the local C++ autocomplete endpoint. -->
+        <div class="suggestions" id="suggestions" role="listbox" hidden></div>
+      </form>
+      <div class="search-hint"><span>Try searching</span><button type="button" class="query-chip">Article 199</button><button type="button" class="query-chip">Pakistan Constitution</button><button type="button" class="query-chip">criminal procedure code</button></div>
+    </section>
+
+    <section class="results-area" aria-labelledby="results-heading">
+      <div class="results-heading-row">
+        <div><div class="section-kicker">SEARCH RESULTS</div><h2 id="results-heading">Relevant legal documents <span class="result-count" id="result-count">03</span></h2></div>
+        <button class="sort-button" type="button" aria-label="Sort by relevance">Most relevant <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg></button>
+      </div>
+      <!-- Search results are returned by the local C++ search engine. -->
+      <div id="results" class="results-list" aria-live="polite"></div>
+      <p class="preview-note"><span aria-hidden="true">ⓘ</span> Results are ranked by matching term frequency in the project's legal document collection. This tool is for research and is not legal advice.</p>
+    </section>
+  </main>
+  <footer><span>Pakistan Legal Case Search Engine</span><span>Built for focused legal research</span></footer>
+  <script src="script.js"></script>
+</body>
+</html>
+
+
+
